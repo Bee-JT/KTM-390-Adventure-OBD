@@ -9,6 +9,7 @@
 #include <BLE2902.h>
 
 #define MCP_CRYSTAL MCP_8MHZ
+#define BLE_LED_PIN 2   // Standard ESP32 DevKit blue on-board LED
 
 #define SVC_UUID   "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
 #define TELEM_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
@@ -50,11 +51,13 @@ class ServerCB : public BLEServerCallbacks {
   void onConnect(BLEServer *s) override {
     bleConnected = true;
     needAdv = false;
+    digitalWrite(BLE_LED_PIN, HIGH);
   }
   void onDisconnect(BLEServer *s) override {
     bleConnected = false;
     needAdv = true;
     discMs = millis();
+    digitalWrite(BLE_LED_PIN, LOW);
   }
 };
 
@@ -609,6 +612,8 @@ void handleCommand(const String &cmd) {
 
 void setup() {
   Serial.begin(115200);
+  pinMode(BLE_LED_PIN, OUTPUT);
+  digitalWrite(BLE_LED_PIN, LOW);
   SPI.begin(18, 19, 23);
 
   if (initCanRide()) Serial.println("MCP2515 Filtered Listen-Only ready.");
