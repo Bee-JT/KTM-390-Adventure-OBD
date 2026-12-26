@@ -2,7 +2,7 @@
 
 An open-source, hardware-first CAN bus telemetry streamer and OBD-II / UDS diagnostic scanner built for the **2021 KTM 390 Adventure (Euro 5 / BS6)** using an **ESP32**, an **8 MHz MCP2515** CAN controller, and an offline-capable **Web Bluetooth Progressive Web App (PWA)**.
 
-**Live Web App:** `https://bee-jt.github.io/ktm390-obd/` *(open in Chrome on Android and tap **Add to Home screen** for offline use)*
+**Live Web App:** `https://bee-jt.github.io/KTM-390-Adventure-OBD/` *(open in Chrome on Android and tap **Add to Home screen** for offline use)*
 
 ---
 
