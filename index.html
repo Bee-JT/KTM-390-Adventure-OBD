@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff6600">
+<link rel="manifest" href="./manifest.json">
+<title>390 Pro BLE</title>
+<style>
+body{margin:0;padding:12px;background:#0c0d10;color:#f3f4f6;font-family:system-ui,sans-serif;max-width:560px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;padding-bottom:8px;font-weight:800;gap:6px}
+.hdrRight{display:flex;align-items:center;gap:6px}
+#st{font-size:11px;padding:4px 9px;border-radius:20px;background:#722;white-space:nowrap}
+#st.on{background:#155e33}#st.ws{background:#9a5b00}
+.bleBar{display:flex;gap:8px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{flex:1;padding:10px 6px;border:0;border-radius:10px;background:#1a1d24;color:#9aa0ad;font-weight:800;font-size:13px}
+.tab.act{background:#ff6600;color:#000}
+.hide{display:none}
+.top{display:grid;grid-template-columns:1fr 94px;gap:10px;margin-top:10px}
+.rpmBox{background:#16181e;border-radius:14px;padding:12px 14px}
+.rpmBox b{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.rpmBox small{color:#8e94a0;font-size:12px;display:block;margin-top:4px}
+.gearBox{background:#16181e;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #262a33}
+.gearBox b{font-size:52px;line-height:1;color:#ff6600}.gearBox.n b{color:#2ecc71}
+.gearBox small{color:#8e94a0;font-size:11px}
+#bar{height:15px;background:#1e2128;border-radius:8px;overflow:hidden;margin-top:10px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff6600 0%,#ff944d 72%,#e62e2e 92%);transition:width 45ms linear}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.c{background:#16181e;border-radius:12px;padding:11px}.c small{color:#8e94a0;font-size:11px;display:block}
+.c b{font-size:26px;font-variant-numeric:tabular-nums}.u{font-size:12px;color:#8e94a0;margin-left:3px}
+.c.warm{background:#4a3112}.c.hot{background:#6e1a1a}.c.wide{grid-column:1/-1}.c.ok{border:1px solid #1f6b3e}
+.mbar{height:8px;background:#252933;border-radius:4px;overflow:hidden;margin-top:6px}
+.mfill{height:100%;width:0;background:#ff6600;transition:width 45ms linear}.mfill.brk{background:#ef4444}
+.pills{display:flex;gap:8px;margin-top:10px}
+.pill{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:#16181e;color:#7c828f;font-weight:700;font-size:12px;border:1px solid #232730}
+.pill.on{background:#ff6600;color:#000;border-color:#ff6600}.pill.red{background:#dc2626;color:#fff;border-color:#dc2626}.pill.grn{background:#155e33;color:#fff;border-color:#155e33}
+.foot{display:flex;justify-content:space-between;font-size:11px;color:#7c828f;margin-top:10px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button.actBtn{flex:1;min-width:130px;padding:11px 8px;border:0;border-radius:10px;background:#ff6600;color:#000;font-weight:800;font-size:13px}
+button.sec{background:#232730;color:#e5e7eb}
+button.grn{background:#155e33;color:#fff}
+button.dng{background:#7f1d1d;color:#fecaca;border:1px solid #dc2626}
+.note{background:#1a1d24;border-left:3px solid #ff6600;padding:8px 10px;border-radius:6px;font-size:12px;color:#c7cbd4;margin-top:10px}
+.warnBox{background:#2a1215;border:1px solid #dc2626;padding:10px;border-radius:10px;margin-top:10px;font-size:12px;color:#fecaca}
+.warnBox label{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:700;color:#fff}
+pre{background:#16181e;padding:10px;border-radius:10px;font-size:12px;white-space:pre-wrap;word-break:break-word;color:#d6dae3;margin-top:10px}
+#repBox{display:none;width:100%;height:140px;margin-top:8px;background:#111318;color:#d6dae3;border:1px solid #333;border-radius:8px;padding:8px;font-family:monospace;font-size:11px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<header>
+  <span>390 ADVENTURE BLE</span>
+  <div class="hdrRight"><span id="st">Disconnected</span></div>
+</header>
+
+<div class="bleBar">
+  <button class="actBtn" id="bConn" onclick="toggleBle()">Connect 390</button>
+  <button class="actBtn sec" id="bDemo" style="flex:0 0 92px;min-width:0" onclick="toggleDemo()">Demo</button>
+</div>
+
+<div class="tabs">
+  <button class="tab act" id="t0" onclick="setTab(0)">Ride (20 Hz)</button>
+  <button class="tab" id="t1" onclick="setTab(1)">Live Tuning</button>
+  <button class="tab" id="t2" onclick="setTab(2)">Workshop</button>
+</div>
+
+<div id="v0">
+  <div class="top">
+    <div class="rpmBox"><b id="rpm">0</b><small>RPM · Peak <span id="pk">0</span></small></div>
+    <div class="gearBox n" id="gBox"><b id="gear">N</b><small>GEAR</small></div>
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+  <div class="g">
+    <div class="c" id="cCool"><small>Coolant (0x540)</small><b id="cool">–</b><span class="u">°C</span></div>
+    <div class="c"><small>Throttle Grip (0x120)</small><b id="tps">0</b><span class="u">%</span><div class="mbar"><div class="mfill" id="tpsBar"></div></div></div>
+    <div class="c wide"><small>Front Brake Raw (0x290 · peak <span id="brkPk">0</span>)</small><b id="brk">0</b><span class="u">counts</span><div class="mbar"><div class="mfill brk" id="brkBar"></div></div></div>
+  </div>
+  <div class="pills">
+    <div class="pill" id="pCl">CLUTCH</div>
+    <div class="pill" id="pBr">F-BRAKE</div>
+    <div class="pill" id="pEn">ENGINE OFF</div>
+  </div>
+  <div class="foot"><span>0x128 state: <b id="ths">–</b></span><span>RX OVR: <b id="ovr">0</b></span></div>
+  <div class="btns">
+    <button class="actBtn" id="rec" onclick="toggleRec()">Record 20 Hz CSV</button>
+    <button class="actBtn sec" onclick="peak=0;brkPeak=0;$('pk').textContent=0;$('brkPk').textContent=0">Reset Peaks</button>
+  </div>
+</div>
+
+<div id="v1" class="hide">
+  <div class="note">Stationary 2 Hz OBD-II monitor (0x7DF to 0x7E8). Watch closed-loop fuel trims, O2 switching, and charging voltage while idling. Auto-returns to Listen-Only 3 s after stopping.</div>
+  <div class="btns">
+    <button class="actBtn" id="bTune" onclick="toggleTune()">Start Live Tuning (2 Hz)</button>
+    <button class="actBtn sec" onclick="resetTuneStats()">Reset Min/Max</button>
+  </div>
+  <div class="g">
+    <div class="c"><small>Short Fuel Trim (STFT)</small><b id="tStft">–</b><span class="u">%</span></div>
+    <div class="c"><small>Long Fuel Trim (LTFT)</small><b id="tLtft">–</b><span class="u">%</span></div>
+    <div class="c"><small>O2 Sensor 1 <span id="tO2mm"></span></small><b id="tO2">–</b><span class="u">V</span></div>
+    <div class="c"><small>ECU Voltage <span id="tVmm"></span></small><b id="tVolt">–</b><span class="u">V</span></div>
+    <div class="c"><small>Fuel System Loop</small><b id="tLoop" style="font-size:19px">–</b></div>
+    <div class="c"><small>Manifold (MAP)</small><b id="tMap">–</b><span class="u">kPa</span></div>
+    <div class="c"><small>Ignition Advance</small><b id="tIgn">–</b><span class="u">°</span></div>
+    <div class="c"><small>Engine Load / RPM</small><b id="tLoad" style="font-size:20px">–</b></div>
+    <div class="c"><small>OBD Coolant</small><b id="tClt">–</b><span class="u">°C</span></div>
+    <div class="c"><small>Intake Air (IAT)</small><b id="tIat">–</b><span class="u">°C</span></div>
+  </div>
+  <pre id="tuneMsg">Stopped (CAN bus in Listen-Only).</pre>
+</div>
+
+<div id="v2" class="hide">
+  <div class="note">Stationary diagnostics over BLE. Scans all Mode 01 PIDs (including block 0x80), reads Engine OBD-II + Engine/ABS UDS 0x19 fault codes, and diffs raw CAN snapshots against your saved baseline.</div>
+  <div class="btns">
+    <button class="actBtn" onclick="wsObd()">1. All OBD-II PIDs</button>
+    <button class="actBtn" onclick="wsDtc()">2. Fault Codes (OBD+UDS)</button>
+    <button class="actBtn sec" onclick="wsDisc()">3. ECUs &amp; UDS IDs</button>
+    <button class="actBtn sec" onclick="wsSnap()">4. Snapshot All CAN</button>
+    <button class="actBtn sec" onclick="saveBase()">Save CAN Baseline</button>
+    <button class="actBtn sec" onclick="copyReport()">Copy Report</button>
+  </div>
+  <div class="btns">
+    <button class="actBtn dng" onclick="openClear()">Clear Engine DTCs (Mode 04)</button>
+  </div>
+  <div id="clrBox" class="warnBox hide">
+    <b>Confirm Engine DTC Clear (SAE Mode 0x04)</b><br>
+    This erases stored/pending Engine fault codes, Freeze Frame, and resets emissions readiness &amp; distance-since-clear counters. Engine MUST be OFF (0 RPM) with ignition and kill switch ON.
+    <label><input type="checkbox" id="clrChk"> Engine is OFF and I want to clear Engine DTCs</label>
+    <div class="btns">
+      <button class="actBtn dng" onclick="execClear()">Confirm Clear Now</button>
+      <button class="actBtn sec" onclick="closeClear()">Cancel</button>
+    </div>
+  </div>
+  <div class="g" id="wsGrid"></div>
+  <pre id="wsOut">Connect over Bluetooth (or tap Demo) and run a stationary scan.</pre>
+  <textarea id="repBox" readonly></textarea>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+const SVC_UUID   = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const TELEM_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+const CMD_UUID   = 'beb5483e-36e1-4688-b7f5-ea07361b26a9';
+const RESP_UUID  = 'beb5483e-36e1-4688-b7f5-ea07361b26aa';
+
+const $=i=>document.getElementById(i);
+const enc=new TextEncoder(), dec=new TextDecoder();
+
+let bleDev=null, cmdChar=null, rxBuf='', pendingRes=null, pendingRej=null, pendingTimer=null;
+let isDemo=false, demoTimer=null, demoStep=0;
+let peak=0, brkPeak=0, log=null, report={}, tuneOn=false, tuneTimer=null;
+let vMin=99, vMax=0, o2Min=9, o2Max=0;
+
+const DTCS={
+  P0105:'MAP Sensor Circuit',P0106:'MAP Range/Performance',P0107:'MAP Circuit Low',P0108:'MAP Circuit High',
+  P0112:'Intake Air Temp Low',P0113:'Intake Air Temp High',P0117:'Coolant Temp Low',P0118:'Coolant Temp High',
+  P0122:'TPS Sensor A Low',P0123:'TPS Sensor A High',P0130:'O2 Sensor Circuit',P0131:'O2 Sensor Low Voltage',
+  P0132:'O2 Sensor High Voltage',P0135:'O2 Heater Circuit',P0171:'System Too Lean',P0172:'System Too Rich',
+  P0201:'Injector 1 Circuit',P0222:'TPS Sensor B Low',P0223:'TPS Sensor B High',P0230:'Fuel Pump Primary Circuit',
+  P0300:'Random Misfire',P0301:'Cylinder 1 Misfire',P0335:'Crankshaft Position Sensor',P0351:'Ignition Coil A Circuit',
+  P0480:'Radiator Fan Relay Circuit',P0500:'Vehicle Speed Sensor',P0505:'Idle Control System',
+  P0562:'System Voltage Low',P0563:'System Voltage High',P0606:'ECU Processor Fault',
+  P2101:'Throttle Actuator Range',P2122:'Throttle Grip Sensor D Low',P2123:'Throttle Grip Sensor D High',
+  P2127:'Throttle Grip Sensor E Low',P2128:'Throttle Grip Sensor E High',P2135:'TPS Correlation Error',
+  P2138:'Throttle Grip Correlation',U0100:'Lost Comm With ECM',U0121:'Lost Comm With ABS',U0155:'Lost Comm With Cluster'
+};
+
+function setStatus(txt, cls){ $('st').textContent=txt; $('st').className=cls||''; }
+
+function setTab(n){
+  if(n!==1 && tuneOn) stopTune();
+  for(let i=0;i<3;i++){
+    $('v'+i).className=(i===n)?'':'hide';
+    $('t'+i).className='tab'+((i===n)?' act':'');
+  }
+}
+
+// ---- Web Bluetooth Transport ----
+async function toggleBle(){
+  if(bleDev && bleDev.gatt.connected){
+    bleDev.gatt.disconnect();
+    return;
+  }
+  if(!navigator.bluetooth){
+    $('wsOut').textContent='Web Bluetooth unavailable. Open this HTTPS page in Chrome on Android.';
+    setTab(2); return;
+  }
+  if(isDemo) toggleDemo();
+  try{
+    setStatus('Scanning...','ws');
+    bleDev = await navigator.bluetooth.requestDevice({ filters:[{ services:[SVC_UUID] }] });
+    bleDev.addEventListener('gattserverdisconnected', onBleDisc);
+    setStatus('Connecting...','ws');
+    const server = await bleDev.gatt.connect();
+    const svc    = await server.getPrimaryService(SVC_UUID);
+    const telem  = await svc.getCharacteristic(TELEM_UUID);
+    const resp   = await svc.getCharacteristic(RESP_UUID);
+    cmdChar      = await svc.getCharacteristic(CMD_UUID);
+
+    await telem.startNotifications();
+    telem.addEventListener('characteristicvaluechanged', onTelem);
+
+    await resp.startNotifications();
+    resp.addEventListener('characteristicvaluechanged', onRespChunk);
+
+    $('bConn').textContent='Disconnect BLE';
+    $('bConn').className='actBtn grn';
+    setStatus('BLE Connected','on');
+  }catch(e){
+    setStatus('Disconnected','');
+    if(e.name!=='NotFoundError') $('wsOut').textContent='BLE error: '+e.message;
+  }
+}
+
+function onBleDisc(){
+  if(tuneOn) stopTune(true);
+  cmdChar=null; rxBuf='';
+  if(pendingRej){ pendingRej(new Error('Bluetooth disconnected')); clearPending(); }
+  $('bConn').textContent='Connect 390';
+  $('bConn').className='actBtn';
+  setStatus('Disconnected','');
+}
+
+function clearPending(){
+  if(pendingTimer){ clearTimeout(pendingTimer); pendingTimer=null; }
+  pendingRes=null; pendingRej=null;
+}
+
+function onTelem(e){
+  if(tuneOn) return;
+  const dv=e.target.value;
+  if(dv.byteLength<18) return;
+  const rpm=dv.getUint16(0,true);
+  const tps=dv.getUint8(2);
+  const gear=dv.getUint8(3);
+  const flg=dv.getUint8(4);
+  const ths=dv.getUint8(5);
+  const brk=dv.getUint16(6,true);
+  const cool10=dv.getUint16(8,true);
+  const ovr=dv.getUint32(10,true);
+  const age=dv.getUint32(14,true);
+  const cl=(flg&1)?1:0, run=(flg&2)?1:0, alive=(flg&4)?1:0;
+  setStatus(alive?'20 Hz BLE':'Bus Silent (BLE)', alive?'on':'ws');
+  apply([rpm,tps,gear,cl,brk,cool10,run,ths,ovr,age]);
+}
+
+function onRespChunk(e){
+  rxBuf += dec.decode(e.target.value, {stream:true});
+  const nl = rxBuf.indexOf('\n');
+  if(nl>=0){
+    const line = rxBuf.slice(0, nl).trim();
+    rxBuf = rxBuf.slice(nl + 1);
+    if(pendingRes){
+      const res=pendingRes, rej=pendingRej;
+      clearPending();
+      try{ res(JSON.parse(line)); }catch(err){ rej(new Error('Bad JSON: '+line)); }
+    }
+  }
+}
+
+function bleCmd(cmd, demoObj, timeoutMs=15000){
+  if(isDemo) return Promise.resolve(demoObj);
+  if(!cmdChar || !bleDev || !bleDev.gatt.connected)
+    return Promise.reject(new Error('Not connected — tap "Connect 390" first.'));
+  if(pendingRes) return Promise.reject(new Error('Another scan is still running.'));
+
+  return new Promise((resolve, reject)=>{
+    rxBuf='';
+    pendingRes=resolve; pendingRej=reject;
+    pendingTimer=setTimeout(()=>{
+      const r=pendingRej; clearPending();
+      if(r) r(new Error('BLE reply timeout'));
+    }, timeoutMs);
+    cmdChar.writeValue(enc.encode(cmd)).catch(err=>{
+      clearPending(); reject(err);
+    });
+  });
+}
+
+// ---- Demo Mode Toggle ----
+function toggleDemo(){
+  if(isDemo){
+    isDemo=false;
+    if(demoTimer){ clearInterval(demoTimer); demoTimer=null; }
+    if(tuneOn) stopTune(true);
+    $('bDemo').className='actBtn sec';
+    setStatus((bleDev&&bleDev.gatt.connected)?'BLE Connected':'Disconnected', (bleDev&&bleDev.gatt.connected)?'on':'');
+    return;
+  }
+  if(bleDev && bleDev.gatt.connected) bleDev.gatt.disconnect();
+  isDemo=true;
+  $('bDemo').className='actBtn grn';
+  setStatus('Demo 20 Hz','on');
+  demoTimer=setInterval(()=>{
+    demoStep++;
+    if(tuneOn) return;
+    const rpm=Math.round(1650+3400*(0.5+0.5*Math.sin(demoStep/20)));
+    const tps=Math.round(50+45*Math.sin(demoStep/20));
+    const gear=Math.floor(demoStep/60)%4;
+    const cl=(demoStep%60<8)?1:0;
+    const brk=(demoStep%90>72)?Math.round(950*Math.sin(((demoStep%90)-72)/18*Math.PI)):2;
+    const cool10=Math.round(310+Math.min(655,demoStep*1.2));
+    apply([rpm,tps,gear,cl,brk,cool10,1,tps>3?2:3,0,10]);
+  },50);
+}
+
+// ---- Ride Dashboard ----
+function apply(arr){
+  const [rpm,tps,gear,cl,brk,cool10,run,ths,ovr]=arr.map(Number);
+  if(rpm>peak) peak=rpm;
+  if(brk>brkPeak) brkPeak=brk;
+  $('rpm').textContent=rpm; $('pk').textContent=peak;
+  $('fill').style.width=Math.min(rpm/105,100)+'%';
+  $('gear').textContent=gear===0?'N':gear;
+  $('gBox').className=gear===0?'gearBox n':'gearBox';
+  const c=cool10/10;
+  $('cool').textContent=cool10>0?c.toFixed(1):'–';
+  $('cCool').className='c'+(c>=102?' hot':c>=92?' warm':'');
+  $('tps').textContent=tps; $('tpsBar').style.width=tps+'%';
+  $('brk').textContent=brk; $('brkPk').textContent=brkPeak;
+  $('brkBar').style.width=Math.min(100,Math.round(brk/Math.max(1200,brkPeak)*100))+'%';
+  $('pCl').className='pill'+(cl?' on':'');
+  $('pBr').className='pill'+(brk>15?' red':'');
+  $('pEn').textContent=run?'RUNNING':'ENGINE OFF';
+  $('pEn').className='pill'+(run?' grn':'');
+  $('ths').textContent=ths===2?'OPEN':ths===3?'IDLE':ths===1?'KEY OFF':'–';
+  $('ovr').textContent=ovr;
+  if(log) log.push([new Date().toISOString(),rpm,tps,gear,cl,brk,c.toFixed(1),run,ths].join(','));
+}
+
+function toggleRec(){
+  if(!log){ log=['time,rpm,tps_pct,gear,clutch,front_brake_raw,coolant_c,eng_run,th_state']; $('rec').textContent='Stop & Save CSV'; return; }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([log.join('\n')],{type:'text/csv'}));
+  a.download='ktm390_20hz.csv'; a.click();
+  log=null; $('rec').textContent='Record 20 Hz CSV';
+}
+
+// ---- OBD-II PID Decoder ----
+const hb=s=>s.split(' ').map(x=>parseInt(x,16));
+function decodePid(p,hex){
+  const b=hb(hex), u16=(b[0]<<8)|(b[1]||0);
+  switch(+p){
+    case 1: return ['MIL / DTCs', ((b[0]&128)?'ON ':'OFF ')+(b[0]&127)+' codes'];
+    case 3: return ['Fuel Loop', b[0]===2?'Closed Loop':b[0]===1?'Open (Cold)':b[0]===4?'Open (Load)':b[0]===0?'Inactive':'Code '+b[0]];
+    case 4: return ['Engine Load', (b[0]*100/255).toFixed(0)+' %'];
+    case 5: return ['OBD Coolant', (b[0]-40)+' °C'];
+    case 6: return ['Short Fuel Trim', ((b[0]-128)*100/128).toFixed(1)+' %'];
+    case 7: return ['Long Fuel Trim', ((b[0]-128)*100/128).toFixed(1)+' %'];
+    case 11: return ['Manifold (MAP)', b[0]+' kPa'];
+    case 12: return ['OBD RPM', Math.round(u16/4)+' rpm'];
+    case 13: return ['OBD Speed', b[0]+' km/h'];
+    case 14: return ['Ignition Adv', (b[0]/2-64).toFixed(1)+' °'];
+    case 15: return ['Intake Air', (b[0]-40)+' °C'];
+    case 17: return ['OBD Throttle A', (b[0]*100/255).toFixed(1)+' %'];
+    case 19: return ['O2 Present', '0x'+b[0].toString(16).toUpperCase()];
+    case 20: return ['O2 Sensor 1', (b[0]/200).toFixed(3)+' V'];
+    case 28: return ['OBD Standard', 'Code '+b[0]];
+    case 31: return ['Run Time', u16+' s'];
+    case 33: return ['Dist w/ MIL', u16+' km'];
+    case 46: return ['Cmd Evap Purge', (b[0]*100/255).toFixed(1)+' %'];
+    case 47: return ['Fuel Level', (b[0]*100/255).toFixed(1)+' %'];
+    case 48: return ['Warm-ups', b[0]+''];
+    case 49: return ['Dist Since Clr', u16+' km'];
+    case 51: return ['Baro Pressure', b[0]+' kPa'];
+    case 66: return ['ECU Voltage', (u16/1000).toFixed(2)+' V'];
+    case 67: return ['Abs Load', (u16*100/255).toFixed(0)+' %'];
+    case 68: return ['Cmd Lambda', (u16*2/65536).toFixed(3)];
+    case 69: return ['Rel Throttle', (b[0]*100/255).toFixed(1)+' %'];
+    case 70: return ['Ambient Air', (b[0]-40)+' °C'];
+    case 71: return ['Abs Throttle B', (b[0]*100/255).toFixed(1)+' %'];
+    case 72: return ['Abs Throttle C', (b[0]*100/255).toFixed(1)+' %'];
+    case 73: return ['Grip Pos D', (b[0]*100/255).toFixed(1)+' %'];
+    case 74: return ['Grip Pos E', (b[0]*100/255).toFixed(1)+' %'];
+    case 76: return ['Cmd Actuator', (b[0]*100/255).toFixed(1)+' %'];
+    case 77: return ['Time w/ MIL', u16+' min'];
+    case 78: return ['Time Since Clr', u16+' min'];
+    case 81: return ['Fuel Type', b[0]===1?'Petrol':'Code '+b[0]];
+    case 90: return ['Rel Grip Pos', (b[0]*100/255).toFixed(1)+' %'];
+    case 103: return ['Coolant Sens 1/2', hex];
+    case 104: return ['IAT Sensors', hex];
+    case 108: return ['Throttle Act/Rel', hex];
+    case 142: return ['Engine Friction', (b[0]-125)+' %'];
+    default: return ['PID 0x'+Number(p).toString(16).toUpperCase().padStart(2,'0'), hex];
+  }
+}
+
+// ---- Live 2 Hz Tuning ----
+function resetTuneStats(){ vMin=99; vMax=0; o2Min=9; o2Max=0; $('tVmm').textContent=''; $('tO2mm').textContent=''; }
+function toggleTune(){ if(tuneOn) stopTune(); else startTune(); }
+
+function startTune(){
+  if(!isDemo && (!bleDev || !bleDev.gatt.connected)){
+    $('tuneMsg').textContent='Tap "Connect 390" (or "Demo") first.'; return;
+  }
+  tuneOn=true;
+  $('bTune').textContent='Stop Live Tuning';
+  $('bTune').className='actBtn grn';
+  setStatus('2 Hz OBD','ws');
+  $('tuneMsg').textContent='Polling Engine ECU (0x7DF to 0x7E8) at 2 Hz...';
+  tuneTick();
+}
+
+function stopTune(silent){
+  tuneOn=false;
+  if(tuneTimer){ clearTimeout(tuneTimer); tuneTimer=null; }
+  $('bTune').textContent='Start Live Tuning (2 Hz)';
+  $('bTune').className='actBtn';
+  $('tuneMsg').textContent='Stopped (returning CAN bus to Listen-Only).';
+  if(!silent && !isDemo && cmdChar && !pendingRes) bleCmd('ride', {ok:1}, 3000).catch(()=>{});
+  if(isDemo) setStatus('Demo 20 Hz','on');
+}
+
+async function tuneTick(){
+  if(!tuneOn) return;
+  try{
+    const o2Hex=Math.round(90+70*Math.sin(demoStep*0.4)).toString(16).padStart(2,'0').toUpperCase()+' FF';
+    const stHex=Math.round(128+4*Math.sin(demoStep*0.2)).toString(16).padStart(2,'0').toUpperCase();
+    const d=await bleCmd('tune',{ok:1,v:{
+      3:'02',4:'46',5:'6E',6:stHex,7:'8B',11:'37',12:'1A F0',14:'93',15:'4C',20:o2Hex,66:'36 B0'
+    }}, 4000);
+    if(!tuneOn) return;
+    if(!d.ok){ $('tuneMsg').textContent=d.err||'No reply'; }
+    else{
+      const v=d.v;
+      if(v['6']){ const x=((hb(v['6'])[0]-128)*100/128); $('tStft').textContent=(x>=0?'+':'')+x.toFixed(1); }
+      if(v['7']){ const x=((hb(v['7'])[0]-128)*100/128); $('tLtft').textContent=(x>=0?'+':'')+x.toFixed(1); }
+      if(v['20']){
+        const x=hb(v['20'])[0]/200;
+        if(x<o2Min) o2Min=x; if(x>o2Max) o2Max=x;
+        $('tO2').textContent=x.toFixed(3);
+        $('tO2mm').textContent=`(${o2Min.toFixed(2)}–${o2Max.toFixed(2)})`;
+      }
+      if(v['66']){
+        const b=hb(v['66']), x=((b[0]<<8)|b[1])/1000;
+        if(x<vMin) vMin=x; if(x>vMax) vMax=x;
+        $('tVolt').textContent=x.toFixed(2);
+        $('tVmm').textContent=`(${vMin.toFixed(1)}–${vMax.toFixed(1)})`;
+      }
+      if(v['3']){ $('tLoop').textContent=decodePid(3,v['3'])[1]; }
+      if(v['11']){ $('tMap').textContent=hb(v['11'])[0]; }
+      if(v['14']){ $('tIgn').textContent=(hb(v['14'])[0]/2-64).toFixed(1); }
+      if(v['4']||v['12']){
+        const ld=v['4']?Math.round(hb(v['4'])[0]*100/255)+'%':'–';
+        const rp=v['12']?Math.round(((hb(v['12'])[0]<<8)|hb(v['12'])[1])/4)+' rpm':'–';
+        $('tLoad').textContent=ld+' · '+rp;
+      }
+      if(v['5']){ $('tClt').textContent=hb(v['5'])[0]-40; }
+      if(v['15']){ $('tIat').textContent=hb(v['15'])[0]-40; }
+      $('tuneMsg').textContent='Last update: '+new Date().toLocaleTimeString();
+    }
+  }catch(e){ $('tuneMsg').textContent='Poll error: '+e.message; }
+  if(tuneOn) tuneTimer=setTimeout(tuneTick, 450);
+}
+
+// ---- Workshop Actions ----
+async function wsObd(){
+  $('wsOut').textContent='Scanning ALL supported Mode 01 PIDs (blocks 0x00–0xA0)...'; $('wsGrid').innerHTML='';
+  try{
+    const d=await bleCmd('obd',{ok:1,ecu:'0x7DF->0x7E8',bcastCool:619,sup:'01 03 04 05 06 07 0B 0C 0D 0E 0F 11 14 42 80 8E',
+      v:{1:'00 00 00 EF',3:'02',4:'46',5:'66',6:'7D',7:'8B',11:'37',12:'1A F2',14:'93',15:'4C',17:'21',20:'97 FF',66:'36 B0',142:'85'}}, 20000);
+    report.obd=d;
+    if(!d.ok){ $('wsOut').textContent=d.err||'Scan failed'; return; }
+    let html='';
+    if(d.v['5']){
+      const obdC=hb(d.v['5'])[0]-40, bcC=(d.bcastCool/10).toFixed(1);
+      html+=`<div class="c wide ok"><small>Coolant Cross-Check</small><b>OBD ${obdC} °C</b> <span class="u">vs 0x540 ${bcC} °C</span></div>`;
+    }
+    for(const [p,hex] of Object.entries(d.v)){
+      const [lbl,val]=decodePid(p,hex);
+      html+=`<div class="c"><small>${lbl}</small><b style="font-size:19px">${val}</b></div>`;
+    }
+    $('wsGrid').innerHTML=html;
+    $('wsOut').textContent=`ECU: ${d.ecu}\nSupported Mode 01 PIDs (${Object.keys(d.v).length} read):\n${d.sup}`;
+  }catch(e){ $('wsOut').textContent='Request failed: '+e.message; }
+}
+
+function fmtCodeList(x){
+  if(Array.isArray(x)) return x.length?x.map(c=>c+(DTCS[c]?' — '+DTCS[c]:'')).join('\n  '):'none';
+  return String(x);
+}
+
+async function wsDtc(){
+  $('wsOut').textContent='Reading Engine OBD-II DTCs + Extended Session UDS 0x19 (Engine & ABS)...'; $('wsGrid').innerHTML='';
+  try{
+    const d=await bleCmd('dtc',{ok:1,stored:[],pending:[],perm:[],ff:'none',
+      uds:[{id:'Engine (0x7E0) [ExtOK]',res:'19 02 FF: none (avail:0xFF)'},
+           {id:'ABS (0x7E1) [ExtOK]',res:'19 02 FF: none (avail:0x7F)'}]}, 20000);
+    report.dtc=d;
+    if(!d.ok){ $('wsOut').textContent=d.err||'Read failed'; return; }
+    let t='Engine Stored (Mode 03):\n  '+fmtCodeList(d.stored)+
+          '\nEngine Pending (Mode 07):\n  '+fmtCodeList(d.pending)+
+          '\nEngine Permanent (Mode 0A):\n  '+fmtCodeList(d.perm)+
+          '\nFreeze Frame (Mode 02): '+d.ff+
+          '\n\nUDS 0x19 Multi-ECU Probe:';
+    t+=d.uds.length?'\n'+d.uds.map(u=>`  ${u.id}:\n    ${u.res}`).join('\n'):'\n  no UDS replies';
+    $('wsOut').textContent=t;
+  }catch(e){ $('wsOut').textContent='Request failed: '+e.message; }
+}
+
+function openClear(){ $('clrChk').checked=false; $('clrBox').className='warnBox'; }
+function closeClear(){ $('clrBox').className='warnBox hide'; }
+
+async function execClear(){
+  if(!$('clrChk').checked){ $('wsOut').textContent='Tick the confirmation box first.'; return; }
+  closeClear();
+  $('wsOut').textContent='Verifying engine is OFF and sending Mode 0x04 clear...';
+  try{
+    const d=await bleCmd('clear:YES',{ok:1,msg:'DEMO: Mode 0x04 accepted (0x44)',stored:[],pending:[]}, 12000);
+    report.clear=d;
+    $('wsOut').textContent=(d.ok?'CLEAR OK: ':'CLEAR BLOCKED/FAILED: ')+(d.msg||d.err)+
+      (d.stored!==undefined?'\n\nPost-Clear Re-Read:\n  Stored: '+fmtCodeList(d.stored)+'\n  Pending: '+fmtCodeList(d.pending):'');
+  }catch(e){ $('wsOut').textContent='Clear request failed: '+e.message; }
+}
+
+async function wsDisc(){
+  $('wsOut').textContent='Probing diagnostic addresses (read-only)...'; $('wsGrid').innerHTML='';
+  try{
+    const d=await bleCmd('disc',{ok:1,vin:'MD2JGJXG0MC239085',
+      mods:[{addr:'0x7E0/0x7E8',info:'UDS OK | VIN: MD2JGJXG0MC239085 | Part: 94341031000'},
+            {addr:'0x7E1/0x7E9',info:'UDS OK'}]}, 20000);
+    report.discover=d;
+    if(!d.ok){ $('wsOut').textContent=d.err||'Discovery failed'; return; }
+    let t='OBD-II Mode 09 VIN: '+d.vin+'\n\nResponding Modules (TesterPresent + UDS 0x22 F1xx):';
+    t+=d.mods.length?'\n'+d.mods.map(m=>`  ${m.addr} -> ${m.info}`).join('\n'):'\n  none responded to 0x3E 00';
+    $('wsOut').textContent=t;
+  }catch(e){ $('wsOut').textContent='Request failed: '+e.message; }
+}
+
+async function wsSnap(){
+  $('wsOut').textContent='Capturing all raw CAN IDs for 1.5 s (Listen-Only)...'; $('wsGrid').innerHTML='';
+  try{
+    const d=await bleCmd('snap',{ok:1,ids:[
+      {id:'12A',hz:20,hex:'102D0000005A0000'},{id:'450',hz:20,hex:'0000000000002200'},
+      {id:'5A0',hz:10,hex:'0000004044000073'},{id:'5B0',hz:10,hex:'10000000000000D5'}]}, 15000);
+    report.snap=d;
+    if(!d.ok){ $('wsOut').textContent=d.err||'Snapshot failed'; return; }
+    let baseMap=null;
+    try{ const raw=localStorage.getItem('ktm390_base'); if(raw) baseMap=JSON.parse(raw); }catch(e){}
+    const lines=d.ids.map(x=>{
+      const prev=baseMap&&baseMap[x.id];
+      if(prev && prev!==x.hex) return `* 0x${x.id} (${x.hz}Hz): ${prev} -> ${x.hex}`;
+      return `  0x${x.id} (${x.hz}Hz): ${x.hex}`;
+    });
+    $('wsOut').textContent=(baseMap?'Diff vs saved phone baseline (* = changed):\n':'Raw CAN snapshot (tap Save CAN Baseline to diff later):\n')+lines.join('\n');
+  }catch(e){ $('wsOut').textContent='Request failed: '+e.message; }
+}
+
+function saveBase(){
+  if(!report.snap||!report.snap.ids){ $('wsOut').textContent='Run "4. Snapshot All CAN" first.'; return; }
+  const m={};
+  for(const x of report.snap.ids) m[x.id]=x.hex;
+  try{ localStorage.setItem('ktm390_base', JSON.stringify(m)); $('wsOut').textContent='Saved '+report.snap.ids.length+' CAN IDs to phone baseline.'; }
+  catch(e){ $('wsOut').textContent='Could not save baseline: '+e.message; }
+}
+
+function copyReport(){
+  const ta=$('repBox'); ta.style.display='block';
+  ta.value=JSON.stringify(report,null,2); ta.select();
+  try{document.execCommand('copy');}catch(e){}
+}
+</script>
+</body>
+</html>
