@@ -1,0 +1,15 @@
+{
+  "name": "KTM 390 Adventure Pro OBD",
+  "short_name": "390 Pro",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0d10",
+  "theme_color": "#ff6600",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230c0d10'/><rect x='12' y='12' width='168' height='168' rx='28' fill='none' stroke='%23ff6600' stroke-width='10'/><text x='96' y='118' font-size='68' font-family='sans-serif' font-weight='800' fill='%23ff6600' text-anchor='middle'>390</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
